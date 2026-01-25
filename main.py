@@ -1,144 +1,216 @@
+import random
+import time
 
-# # Задача 1. Простой калькулятор
+statistics = []
 
-# def simple_calculator():
+def generate_hint(secret: int, guess: int):
+    """
+    Формирует подсказку:
+        1 "Горячо!" если разница <= 5
+        2 "Тепло" если разница <= 15
+        3 "Холодно" если разница > 15
+        4 Плюс "больше" или "меньше"
 
-#     """Простой калькулятор: принимает два числа и операцию, выводит результат."""
+    Параметры:
+        secret: загаданное число
+        guess: число пользователя
 
-#     try:
-#         num1 = float(input("Введите первое число: "))
-        
-#         num2 = float(input("Введите второе число: "))
-        
-#         operation = input("Введите операцию (+, -, *, /): ").strip()
-        
-#         if operation == '+':
-#             result = num1 + num2
-#         elif operation == '-':
-#             result = num1 - num2
-#         elif operation == '*':
-#             result = num1 * num2
-#         elif operation == '/':
-#             if num2 == 0:
-#                 print("Ошибка: деление на ноль!")
-#                 return
-#             result = num1 / num2
-#         else:
-#             print("Ошибка: неизвестная операция")
-#             return
-        
-#         print(f"Результат: {result}")
-        
-#     except ValueError:
-#         print("Ошибка: введено не число!")
-#     except Exception as e:
-#         print(f"Произошла ошибка: {e}")
-
-
-
-# # Задача 2. Анализатор списка чисел
-
-# numbers_str = input("Введите целые числа через пробел: ")
-
-# numbers_list = numbers_str.split()
-# numbers = []
-# even_count = 0
-# positive_count = 0
-
-# for x in numbers_list:
-#     try:
-#         number = int(x)
-#         numbers.append(number)
-
-#         if number % 2 == 0:
-#             even_count += 1
-
-#         if number > 0:
-#             positive_count += 1
-
-#     except ValueError:
-#         print(f"Ошибка: '{x}' не является целым числом. Пропускаем.")
+    """
+    diff = abs(secret - guess)
     
-
-# if len(numbers) == 0:
-#     print("Вы не ввели ни одного числа!")
-# else:
-#     sum_numbers = sum(numbers)
-#     avg_numbers = sum_numbers / len(numbers)
-#     max_number = max(numbers)
-#     min_number = min(numbers)  
-#     sorted_numbers = sorted(numbers)
-
-
-# print("\nРезультаты анализа:")
-# print("Список чисел:", numbers)
-# print(f"Сумма всех чисел: {sum_numbers}")
-# print(f"Среднее значение: {avg_numbers:.2f}")
-# print(f"Максимальное число: {max_number}")
-# print(f"Минимальное число: {min_number}")
-# print(f"Количество чётных чисел: {even_count}")
-# print(f"Количество положительных целых чисел: {positive_count}")
-# print(f"Сортированный список: {sorted_numbers}")
-
-
-# Задача 3. Конвертер температуры
-
-def celsius_to_fahrenheit(c):
-    """Конвертирует Цельсии в Фаренгейты"""
-    return (c * 9/5) + 32
-
-def fahrenheit_to_celsius(f):
-    """Конвертирует Фаренгейты в Цельсии"""
-    return (f - 32) * 5/9
-
-def format_temperature(temp):
-    """Форматирует температуру: убирает дробную часть, если она нулевая"""
-    if temp == int(temp):
-        return str(int(temp))
+    if diff == 0:
+        return "Угадали!"
+    
+    if diff <= 5:
+        heat = "Горячо!"
+    elif diff <= 15:
+        heat = "Тепло"
     else:
-        return f"{temp:.2f}"
+        heat = "Холодно"
+    
+    direction = "больше" if guess < secret else "меньше"
+    
+    return f"{heat} (Загаданное число {direction})"
 
+def calculate_score(attempts: int, time_taken: float):
+    """
+    Вычисляет очки:
+        1 Максимум 100 очков
+        2 Минус 10 очков за каждую попытку
+        3 Бонус за быструю победу (если время ≤ 30 с): до 10 очков
 
-print("Конвертер температуры")
-print("1. Цельсий → Фаренгейт")
-print("2. Фаренгейт → Цельсий")
-print("0. Выход")
+    Параметры:
+        attempts: количество попыток
+        time_taken: время, затраченное на игру
 
-while True:
-    try:
-        choice = input("Выберите вариант (0, 1 или 2): ").strip()
-            
-        if choice == '0':
-            print("До свидания!")
-            break
-            
-        choice = int(choice)
-        if choice not in (1, 2):
-            print("Ошибка: введите 0, 1 или 2.")
-            continue
+    """
+    base_score = 100 - attempts * 10
+    bonus = 0
+    
+    if time_taken <= 30:
+        bonus = 10
+    else:
+        bonus = 0 
+    
+    total_score = base_score + bonus
+    return max(total_score, 0)  
 
-    except ValueError:
-        print("Ошибка: введите число (0, 1 или 2).")
-        continue
-
+def play_game(min_val: int = 1, max_val: int = 100):
+    """
+    Основная логика игры: пользователь угадывает число.
+    """
+    secret = random.randint(min_val, max_val)
+    attempts = 0
+    start_time = time.time()
+    
+    print(f"\nЯ загадал число от {min_val} до {max_val}. Попробуйте угадать!")
+    
     while True:
         try:
-            temp = float(input("Введите температуру: "))
-            break
+            guess = int(input("Ваше число: "))
+            
+            if guess < min_val or guess > max_val:
+                print(f"Введите число от {min_val} до {max_val}.")
+                continue
+                
+            attempts += 1
+            
+            if guess == secret:
+                end_time = time.time()
+                time_taken = end_time - start_time
+                score = calculate_score(attempts, time_taken)
+                
+                print(f"✅ Победа! Вы угадали {secret} за {attempts} попыток.")
+                print(f"Время: {time_taken:.1f} с. Очки: {score}.")
+                
+                statistics.append({
+                    'attempts': attempts,
+                    'time': time_taken,
+                    'score': score,
+                    'range': (min_val, max_val),
+                    'won': True
+                })
+                break
+            else:
+                hint = generate_hint(secret, guess)
+                print(f"👉 {hint}")
+                
         except ValueError:
-            print("Ошибка: введите корректное число.")
+            print("❌ Введите целое число.")
 
-    if choice == 1:
-        result = celsius_to_fahrenheit(temp)
-        temp_str = format_temperature(temp)
-        result_str = format_temperature(result)
-        print(f"{temp_str} °C = {result_str} °F")
+def computer_guess(min_val: int = 1, max_val: int = 100):
+    """
+    Режим: пользователь загадывает, компьютер отгадывает (бинарный поиск).
+    """
+    print(f"\nЗагадайте число от {min_val} до {max_val}. Я буду угадывать!")
+    print("Отвечайте: 'меньше', 'больше' или 'угадал'.")
+    
+    low, high = min_val, max_val
+    attempts = 0
+    
+    while low <= high:
+        guess = (low + high) // 2
+        attempts += 1
+        print(f"Мой вариант: {guess}")
+        
+        feedback = input("Ваш ответ: ").strip().lower()
+        
+        if feedback == "угадал":
+            print(f"✅ Я угадал за {attempts} попыток!")
+            statistics.append({
+                'attempts': attempts,
+                'time': None,
+                'score': None,
+                'range': (min_val, max_val),
+                'won': True,
+                'mode': 'computer'
+            })
+            break
+        elif feedback == "больше":
+            low = guess + 1
+        elif feedback == "меньше":
+            high = guess - 1
+        else:
+            print("Введите 'меньше', 'больше' или 'угадал'.")
+
+def show_statistics():
+    """
+    Показывает статистику игр.
+    """
+    if not statistics:
+        print("📊 Статистика пуста. Сыграйте хотя бы одну игру.")
+        return
+    
+    total = len(statistics)
+    wins = sum(1 for g in statistics if g['won'])
+    avg_attempts = sum(g['attempts'] for g in statistics) / total
+    valid_times = [g['time'] for g in statistics if g['time'] is not None]
+    avg_time = sum(valid_times) / len(valid_times) if valid_times else 0
+    
+    print("\n" + "="*40)
+    print("📊 СТАТИСТИКА ИГР")
+    print("="*40)
+    print(f"Всего игр: {total}")
+    print(f"Побед: {wins} ({wins/total*100:.1f}%)")
+    print(f"Средние попытки: {avg_attempts:.1f}")
+    print(f"Среднее время: {avg_time:.1f} с" if avg_time > 0 else "Время: н/д")
+    
+    user_games = [g for g in statistics if 'mode' not in g]
+    if user_games:
+        max_score = max(g['score'] for g in user_games)
+        print(f"Максимальный счёт: {max_score} очков")
+
+def select_difficulty():
+    """
+    Выбор уровня сложности.
+    """
+    print("\nВыберите уровень сложности:")
+    print("1. Лёгкий (1–50)")
+    print("2. Средний (1–100)")
+    print("3. Сложный (1–200)")
+    
+    choice = input("Номер уровня (1–3): ").strip()
+    
+    if choice == "1":
+        return 1, 50
+    elif choice == "2":
+        return 1, 100
+    elif choice == "3":
+        return 1, 200
     else:
-        result = fahrenheit_to_celsius(temp)
-        temp_str = format_temperature(temp)
-        result_str = format_temperature(result)
-        print(f"{temp_str} °F = {result_str} °C")
+        print("⚠️ Неверный выбор. Выбран средний уровень.")
+        return 1, 100
 
-    print()  
+def main():
+    """
+    Главное меню игры.
+    """
+    print("👋 Добро пожаловать в «Угадай число»!")
+    
+    while True:
+        print("\n" + "-"*30)
+        print("МЕНЮ")
+        print("-"*30)
+        print("1. Играть (компьютер загадывает)")
+        print("2. Играть (Вы загадываете)")
+        print("3. Статистика")
+        print("4. Выход")
+        
+        choice = input("\nВаш выбор (1–4): ").strip()
+        
+        if choice == "1":
+            min_val, max_val = select_difficulty()
+            play_game(min_val, max_val)
+        elif choice == "2":
+            min_val, max_val = select_difficulty()
+            computer_guess(min_val, max_val)
+        elif choice == "3":
+            show_statistics()
+        elif choice == "4":
+            print("👋 До свидания!")
+            break
+        else:
+            print("⚠️ Неверный ввод. Попробуйте снова.")
 
-
+if __name__ == "__main__":
+    main()
