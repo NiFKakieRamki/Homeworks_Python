@@ -1,167 +1,327 @@
-class Movie:
-    """
-    Атрибуты:
-        title - название фильма (строка)
-        director - режиссер (строка)
-        year - год выпуска (целое число, от 1888 до 2024)
-        genre - жанр (строка: "комедия", "драма", "боевик", "фантастика", "ужасы")
-        rating - рейтинг фильма от пользователя (число от 1 до 10, по умолчанию None)
-    """
+# # Задача 1: Анализатор текста
 
-    def __init__(self, title, director, year, genre):
-        self.title = title
-        self.director = director
-        self.year = year
-        self.genre = genre
-        self.rating = None  
+# def text_analyzer(text):
+#     """
+#     Анализирует текст и возвращает статистику.
 
-    def set_rating(self, rating):
-        if 1 <= rating <= 10:
-            self.rating = rating
-        else:
-            raise ValueError("Рейтинг должен быть от 1 до 10")
+#     Параметры:
+#         text (str): анализируемый текст
 
-    def is_high_rated(self):
-        return self.rating is not None and self.rating >= 8
+#     Возвращает:
+#         dict: словарь со статистикой
+#     """
 
-    def __str__(self):
-        rating_str = f"★ {self.rating}" if self.rating is not None else ""
-        return f"{self.title} ({self.year}) - {self.director} [{self.genre}] {rating_str}"
-
-
-
-class MovieCollection:
-    """
-        name - название коллекции (строка)
-        movies - список объектов Movie
-    """
-
-    def __init__(self, name):
-        self.name = name
-        self.movies = [] 
-
-    def add_movie(self, movie):
-        self.movies.append(movie)
-
-    def remove_movie(self, title):
-
-        if not self.movies:
-            print("Список фильмов пуст.")
-            return False
-        
-        if not title or not title.strip():
-            print("Название фильма не указано.")
-            return False
-
-        for i, movie in enumerate(self.movies):
-            if movie.title.strip().lower() == title.lower():
-                del self.movies[i]
-                print(f"Фильм '{title}' удалён.")
-                return True
-        print(f"Фильм '{title}' не найден в коллекции.")
-        return False
-
-    def get_movie_by_title(self, title):
-
-        if not self.movies:
-            print("Список фильмов пуст.")
-            return None
-
-        if not title or not title.strip():
-            print("Название фильма не указано.")
-            return None
-
-        for movie in self.movies:
-            if movie.title.strip().lower() == title.lower():
-                return movie
-        
-        print(f"Фильм '{title}' не найден.")
-        return None
-
-    def rate_movie(self, title, rating):
-        movie = self.get_movie_by_title(title)
-        if movie:
-            movie.set_rating(rating)
-            return True
-        return False  
-
-    def get_top_movies(self, limit=5):
-        rated_movies = [m for m in self.movies if m.rating is not None]
-        sorted_movies = sorted(rated_movies, key=lambda m: m.rating, reverse=True)
-        return sorted_movies[:limit]
-
-    def get_movies_by_genre(self, genre):
-
-        if not genre or not isinstance(genre, str) or not genre.strip():
-            return []
+#     # Проверка на пустую строку
+#     if not text:
+#         return {
+#             'total_chars': 0,
+#             'total_words': 0,
+#             'uppercase_count': 0,
+#             'lowercase_count': 0,
+#             'digit_count': 0,
+#             'space_count': 0,
+#             'most_common_word': 'нет слов'
+#         }
     
-        search_genre = genre.strip().lower()
+#     # Инициализация счетчиков
+#     uppercase_count = 0
+#     lowercase_count = 0
+#     digit_count = 0
+#     space_count = 0
+
+#     # Проходим по каждому символу в тексте
+#     for char in text:
+#         if char.isupper():           # Если символ — заглавная буква
+#             uppercase_count += 1     # Увеличиваем счётчик заглавных букв
+#         elif char.islower():         # Если символ — строчная буква
+#             lowercase_count += 1     # Увеличиваем счётчик строчных букв
+#         elif char.isdigit():         # Если символ — цифра
+#             digit_count += 1         # Увеличиваем счётчик цифр
+#         elif char.isspace():         # Если символ — пробел или табуляция
+#             space_count += 1         # Увеличиваем счётчик пробелов
+
+#     # Разбиваем текст на слова (по пробелам)
+#     words = text.split()
+
+#     # Считаем общее количество слов
+#     total_words = len(words)
+
+#     # Находим самое частое слово
+#     if words:  # Если список слов не пуст
+#         # С использованием Counter — инструмента для подсчёта элементов
+#         from collections import Counter  # Импортируем Counter из модуля collections
+#         word_counts = Counter(words)  # Создаём объект Counter, который подсчитывает частоту каждого слова
+#         most_common_word = word_counts.most_common(1)[0][0]  # Находим самое частое слово
+
+#     else:  
+#         most_common_word = 'нет слов'  
+
+#     # Возвращаем результат в виде словаря с собранной статистикой
+#     return {
+#         'total_chars': len(text), 
+#         'total_words': total_words,  
+#         'uppercase_count': uppercase_count,  
+#         'lowercase_count': lowercase_count,  
+#         'digit_count': digit_count,  
+#         'space_count': space_count,  
+#     }
+
+# text = "Hello World! Hello Python. Python 3.9"
+# result = text_analyzer(text) 
+# print('Результат:') 
+# for key, value in result.items(): 
+#     print(f"    {key}: {value}")  
+
+
+
+
+
+
+
+
+
+
+
+
+# # Задача 2: Фильтрация данных
+# def filter_even(numbers):
+#     result = []
+
+#     for num in numbers:
+#         if num % 2 == 0:
+#             result.append(num)
     
-        result = [
-            movie for movie in self.movies
-            if movie.genre and movie.genre.strip().lower() == search_genre
-        ]
+#     return result
 
-        if result:
-            print(f"😎 Фильмы в жанре '{genre}':")
-            for movie in result:
-                print(f"  • {movie.title} ({movie.year}) — рейтинг: {movie.rating if movie.rating else 'не оценён'}")
+# def filter_odd(numbers):
+#     result = []
+
+#     for num in numbers:
+#         if num % 2 != 0:
+#             result.append(num)
+    
+#     return result
+
+# def filter_prime(numbers):
+#     result = []
+
+#     for num in numbers:
+#         if num < 2:
+#             continue
+
+#         if num == 2:
+#             result.append(2)
+#             continue
+
+#         is_prime = True
+
+#         for i in range(2, num):
+#             if num % i == 0:
+#                 is_prime = False
+#                 break
+
+#         if is_prime:
+#             result.append(num)
+
+#     return result
+
+
+# def filter_by_range(numbers, start, end):
+#     result = []
+
+#     for num in numbers:
+#         if start <= num <= end:
+#             result.append(num)
+
+#     return result
+
+# def filter_by_condition(numbers, condition_func):
+#     result = []
+#     for num in numbers:
+#         if condition_func(num):
+#             result.append(num)
+#     return result
+
+# def calculate_statistics(numbers):
+#     if not numbers:  
+#         return {
+#             "min": None,
+#             "max": None,
+#             "average": None,
+#             "sum": 0,
+#             "unique_count": 0
+#         }
+    
+#     min_val = min(numbers)  
+#     max_val = max(numbers)  
+#     total_sum = sum(numbers)  
+#     average = total_sum / len(numbers)  
+#     unique_count = len(set(numbers)) 
+    
+#     return {
+#         "min": min_val,
+#         "max": max_val,
+#         "average": round(average, 2), 
+#         "sum": total_sum,
+#         "unique_count": unique_count
+#     }
+
+# numbers = [12, 7, 23, 4, 19, 8, 11, 15]
+
+# print("Четные:", filter_even(numbers))
+# print("Простые:", filter_prime(numbers))
+# print("В диапазоне 10-20:", filter_by_range(numbers, 10, 20))
+
+
+
+
+
+
+
+
+
+
+
+
+# Задача 3: Анализатор продаж
+import random
+from datetime import datetime, timedelta
+
+# sales = [
+#     {
+#         'date': '2024-01-01',
+#         'product': 'Ноутбук',
+#         'category': 'Электроника',
+#         'price': 75000,
+#         'quantity': 2,
+#         'seller': 'Иванов'
+#     },
+#     # ... ещё записи
+# ]
+
+def total_revenue(sales):
+    return sum(item['price'] * item['quantity'] for item in sales)
+
+def best_selling_product(sales):
+    product_counts = {}
+    for item in sales:
+        product = item['product']
+        quantity = item['quantity']
+        product_counts[product] = product_counts.get(product, 0) + quantity
+    return max(product_counts, key=product_counts.get)
+
+def best_seller(sales):
+    seller_revenue = {}
+    for item in sales:
+        seller = item['seller']
+        revenue = item['price'] * item['quantity']
+        seller_revenue[seller] = seller_revenue.get(seller, 0) + revenue
+    return max(seller_revenue, key=seller_revenue.get)
+
+def sales_by_category(sales):
+    category_revenue = {}
+    for item in sales:
+        category = item['category']
+        revenue = item['price'] * item['quantity']
+        category_revenue[category] = category_revenue.get(category, 0) + revenue
+    return category_revenue
+
+def daily_sales(sales):
+    daily_revenue = {}
+    for item in sales:
+        date = item['date']
+        revenue = item['price'] * item['quantity']
+        daily_revenue[date] = daily_revenue.get(date, 0) + revenue
+    return daily_revenue
+
+def add_sale(sales, new_sale):
+
+    required_fields = ['date', 'product', 'category', 'price', 'quantity', 'seller']
+    for field in required_fields:
+        if field not in new_sale:
+            raise ValueError(f'Отсутствует поле {field}')
+    
+    if not isinstance(new_sale['price'], (int, float)) or new_sale['price'] < 0:
+        raise ValueError('Цена должна быть положительным числом')
+    if not isinstance(new_sale['quantity'], int) or new_sale['quantity'] <= 0:
+        raise ValueError('Количество должно быть положительным целым числом')
+    
+    sales.append(new_sale)
+
+def generate_report(sales, start_date, end_date):
+    start = datetime.strptime(start_date, '%Y-%m-%d')
+    end = datetime.strptime(end_date, '%Y-%m-%d')
+    
+    filtered_sales = [
+        item for item in sales
+        if start <= datetime.strptime(item['date'], '%Y-%m-%d') <= end
+    ]
+    
+    report = {
+        'total_revenue': total_revenue(filtered_sales),
+        'best_selling_product': best_selling_product(filtered_sales),
+        'best_seller': best_seller(filtered_sales),
+        'sales_by_category': sales_by_category(filtered_sales),
+        'daily_sales': daily_sales(filtered_sales),
+        'number_of_sales': len(filtered_sales)
+    }
+    return report
+
+import random
+from datetime import datetime, timedelta
+
+def generate_sample_data(num_records):
+    
+    products = ['Ноутбук', 'Смартфон', 'Планшет', 'Наушники', 'Мышь', 'Клавиатура']
+    categories = ['Электроника', 'Аксессуары']
+    sellers = ['Иванов', 'Петров', 'Сидоров', 'Малахов', 'Пупкин']
+    
+    
+    start_date = datetime(2025, 1, 1)
+    
+    sales = []
+    for _ in range(num_records):
+        
+        date = (start_date + timedelta(days=random.randint(0, 30))).strftime('%Y-%m-%d')
+        
+        
+        product = random.choice(products)
+        category = random.choice(categories)
+        
+       
+        if product in ['Ноутбук', 'Смартфон']:
+            price = random.randint(50000, 100000)
         else:
-            print(f"😐 Фильмов в жанре '{genre}' не найдено.")
-
-
-    def get_stats(self):
-        total_movies = len(self.movies)
-        rated_movies = [m for m in self.movies if m.rating is not None]
-        rated_count = len(rated_movies)
-
-        average_rating = (
-            sum(m.rating for m in rated_movies) / rated_count
-            if rated_count > 0
-            else 0
-        )
-
-        genre_count = {}
-        for movie in self.movies:
-            genre_count[movie.genre] = genre_count.get(movie.genre, 0) + 1
-        most_common_genre = (
-            max(genre_count, key=genre_count.get) if genre_count else None
-        )
-
-        high_rated_count = sum(1 for m in self.movies if m.is_high_rated())
-
-        return {
-            "total_movies": total_movies,
-            "rated_movies": rated_count,
-            "average_rating": round(average_rating, 2),
-            "most_common_genre": most_common_genre,
-            "high_rated_count": high_rated_count,
+            price = random.randint(1000, 10000)
+        
+        
+        quantity = random.randint(1, 5)
+        
+        
+        seller = random.choice(sellers)
+        
+    
+        sale = {
+            'date': date,
+            'product': product,
+            'category': category,
+            'price': price,
+            'quantity': quantity,
+            'seller': seller
         }
-
-    def __str__(self):
-        movies_str = "\n".join(str(movie) for movie in self.movies)
-        return f"Коллекция: {self.name}\nФильмы:\n{movies_str}"
+        sales.append(sale)
     
-# Создаем коллекцию
-my_collection = MovieCollection("Мои любимые фильмы")
+    return sales
 
-# Создаем фильмы
-film1 = Movie("Начало", "Кристофер Нолан", 2010, "фантастика")
-film2 = Movie("Крестный отец", "Фрэнсис Форд Коппола", 1972, "драма")
 
-# Добавляем в коллекцию
-my_collection.add_movie(film1)
-my_collection.add_movie(film2)
+sales = [
+    {'date': '2024-01-01', 'product': 'Ноутбук', 'category': 'Электроника', 
+     'price': 75000, 'quantity': 2, 'seller': 'Иванов'},
+    {'date': '2024-01-01', 'product': 'Мышь', 'category': 'Электроника', 
+     'price': 1500, 'quantity': 5, 'seller': 'Петров'},
+    # ...
+]
 
-# Оцениваем фильмы
-my_collection.rate_movie("Начало", 9)
-my_collection.rate_movie("Крестный отец", 10)
-
-# Получаем статистику
-stats = my_collection.get_stats()
-print(f"Всего фильмов: {stats['total_movies']}")
-print(f"Средний рейтинг: {stats['average_rating']}")
-
-# Ищем фильмы по жанру
-fantasy_movies = my_collection.get_movies_by_genre("фантастика")
-fantasy_movies = my_collection.get_movies_by_genre("комедия")
+print(f"Общая выручка: {total_revenue(sales)} руб.")
+print(f"Лучший товар: {best_selling_product(sales)}")
+print(f"Лучший продавец: {best_seller(sales)}")
