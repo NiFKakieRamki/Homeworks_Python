@@ -1,216 +1,167 @@
-import random
-import time
-
-statistics = []
-
-def generate_hint(secret: int, guess: int):
+class Movie:
     """
-    Формирует подсказку:
-        1 "Горячо!" если разница <= 5
-        2 "Тепло" если разница <= 15
-        3 "Холодно" если разница > 15
-        4 Плюс "больше" или "меньше"
-
-    Параметры:
-        secret: загаданное число
-        guess: число пользователя
-
+    Атрибуты:
+        title - название фильма (строка)
+        director - режиссер (строка)
+        year - год выпуска (целое число, от 1888 до 2024)
+        genre - жанр (строка: "комедия", "драма", "боевик", "фантастика", "ужасы")
+        rating - рейтинг фильма от пользователя (число от 1 до 10, по умолчанию None)
     """
-    diff = abs(secret - guess)
-    
-    if diff == 0:
-        return "Угадали!"
-    
-    if diff <= 5:
-        heat = "Горячо!"
-    elif diff <= 15:
-        heat = "Тепло"
-    else:
-        heat = "Холодно"
-    
-    direction = "больше" if guess < secret else "меньше"
-    
-    return f"{heat} (Загаданное число {direction})"
 
-def calculate_score(attempts: int, time_taken: float):
-    """
-    Вычисляет очки:
-        1 Максимум 100 очков
-        2 Минус 10 очков за каждую попытку
-        3 Бонус за быструю победу (если время ≤ 30 с): до 10 очков
+    def __init__(self, title, director, year, genre):
+        self.title = title
+        self.director = director
+        self.year = year
+        self.genre = genre
+        self.rating = None  
 
-    Параметры:
-        attempts: количество попыток
-        time_taken: время, затраченное на игру
-
-    """
-    base_score = 100 - attempts * 10
-    bonus = 0
-    
-    if time_taken <= 30:
-        bonus = 10
-    else:
-        bonus = 0 
-    
-    total_score = base_score + bonus
-    return max(total_score, 0)  
-
-def play_game(min_val: int = 1, max_val: int = 100):
-    """
-    Основная логика игры: пользователь угадывает число.
-    """
-    secret = random.randint(min_val, max_val)
-    attempts = 0
-    start_time = time.time()
-    
-    print(f"\nЯ загадал число от {min_val} до {max_val}. Попробуйте угадать!")
-    
-    while True:
-        try:
-            guess = int(input("Ваше число: "))
-            
-            if guess < min_val or guess > max_val:
-                print(f"Введите число от {min_val} до {max_val}.")
-                continue
-                
-            attempts += 1
-            
-            if guess == secret:
-                end_time = time.time()
-                time_taken = end_time - start_time
-                score = calculate_score(attempts, time_taken)
-                
-                print(f"✅ Победа! Вы угадали {secret} за {attempts} попыток.")
-                print(f"Время: {time_taken:.1f} с. Очки: {score}.")
-                
-                statistics.append({
-                    'attempts': attempts,
-                    'time': time_taken,
-                    'score': score,
-                    'range': (min_val, max_val),
-                    'won': True
-                })
-                break
-            else:
-                hint = generate_hint(secret, guess)
-                print(f"👉 {hint}")
-                
-        except ValueError:
-            print("❌ Введите целое число.")
-
-def computer_guess(min_val: int = 1, max_val: int = 100):
-    """
-    Режим: пользователь загадывает, компьютер отгадывает (бинарный поиск).
-    """
-    print(f"\nЗагадайте число от {min_val} до {max_val}. Я буду угадывать!")
-    print("Отвечайте: 'меньше', 'больше' или 'угадал'.")
-    
-    low, high = min_val, max_val
-    attempts = 0
-    
-    while low <= high:
-        guess = (low + high) // 2
-        attempts += 1
-        print(f"Мой вариант: {guess}")
-        
-        feedback = input("Ваш ответ: ").strip().lower()
-        
-        if feedback == "угадал":
-            print(f"✅ Я угадал за {attempts} попыток!")
-            statistics.append({
-                'attempts': attempts,
-                'time': None,
-                'score': None,
-                'range': (min_val, max_val),
-                'won': True,
-                'mode': 'computer'
-            })
-            break
-        elif feedback == "больше":
-            low = guess + 1
-        elif feedback == "меньше":
-            high = guess - 1
+    def set_rating(self, rating):
+        if 1 <= rating <= 10:
+            self.rating = rating
         else:
-            print("Введите 'меньше', 'больше' или 'угадал'.")
+            raise ValueError("Рейтинг должен быть от 1 до 10")
 
-def show_statistics():
-    """
-    Показывает статистику игр.
-    """
-    if not statistics:
-        print("📊 Статистика пуста. Сыграйте хотя бы одну игру.")
-        return
-    
-    total = len(statistics)
-    wins = sum(1 for g in statistics if g['won'])
-    avg_attempts = sum(g['attempts'] for g in statistics) / total
-    valid_times = [g['time'] for g in statistics if g['time'] is not None]
-    avg_time = sum(valid_times) / len(valid_times) if valid_times else 0
-    
-    print("\n" + "="*40)
-    print("📊 СТАТИСТИКА ИГР")
-    print("="*40)
-    print(f"Всего игр: {total}")
-    print(f"Побед: {wins} ({wins/total*100:.1f}%)")
-    print(f"Средние попытки: {avg_attempts:.1f}")
-    print(f"Среднее время: {avg_time:.1f} с" if avg_time > 0 else "Время: н/д")
-    
-    user_games = [g for g in statistics if 'mode' not in g]
-    if user_games:
-        max_score = max(g['score'] for g in user_games)
-        print(f"Максимальный счёт: {max_score} очков")
+    def is_high_rated(self):
+        return self.rating is not None and self.rating >= 8
 
-def select_difficulty():
-    """
-    Выбор уровня сложности.
-    """
-    print("\nВыберите уровень сложности:")
-    print("1. Лёгкий (1–50)")
-    print("2. Средний (1–100)")
-    print("3. Сложный (1–200)")
-    
-    choice = input("Номер уровня (1–3): ").strip()
-    
-    if choice == "1":
-        return 1, 50
-    elif choice == "2":
-        return 1, 100
-    elif choice == "3":
-        return 1, 200
-    else:
-        print("⚠️ Неверный выбор. Выбран средний уровень.")
-        return 1, 100
+    def __str__(self):
+        rating_str = f"★ {self.rating}" if self.rating is not None else ""
+        return f"{self.title} ({self.year}) - {self.director} [{self.genre}] {rating_str}"
 
-def main():
+
+
+class MovieCollection:
     """
-    Главное меню игры.
+        name - название коллекции (строка)
+        movies - список объектов Movie
     """
-    print("👋 Добро пожаловать в «Угадай число»!")
-    
-    while True:
-        print("\n" + "-"*30)
-        print("МЕНЮ")
-        print("-"*30)
-        print("1. Играть (компьютер загадывает)")
-        print("2. Играть (Вы загадываете)")
-        print("3. Статистика")
-        print("4. Выход")
+
+    def __init__(self, name):
+        self.name = name
+        self.movies = [] 
+
+    def add_movie(self, movie):
+        self.movies.append(movie)
+
+    def remove_movie(self, title):
+
+        if not self.movies:
+            print("Список фильмов пуст.")
+            return False
         
-        choice = input("\nВаш выбор (1–4): ").strip()
+        if not title or not title.strip():
+            print("Название фильма не указано.")
+            return False
+
+        for i, movie in enumerate(self.movies):
+            if movie.title.strip().lower() == title.lower():
+                del self.movies[i]
+                print(f"Фильм '{title}' удалён.")
+                return True
+        print(f"Фильм '{title}' не найден в коллекции.")
+        return False
+
+    def get_movie_by_title(self, title):
+
+        if not self.movies:
+            print("Список фильмов пуст.")
+            return None
+
+        if not title or not title.strip():
+            print("Название фильма не указано.")
+            return None
+
+        for movie in self.movies:
+            if movie.title.strip().lower() == title.lower():
+                return movie
         
-        if choice == "1":
-            min_val, max_val = select_difficulty()
-            play_game(min_val, max_val)
-        elif choice == "2":
-            min_val, max_val = select_difficulty()
-            computer_guess(min_val, max_val)
-        elif choice == "3":
-            show_statistics()
-        elif choice == "4":
-            print("👋 До свидания!")
-            break
+        print(f"Фильм '{title}' не найден.")
+        return None
+
+    def rate_movie(self, title, rating):
+        movie = self.get_movie_by_title(title)
+        if movie:
+            movie.set_rating(rating)
+            return True
+        return False  
+
+    def get_top_movies(self, limit=5):
+        rated_movies = [m for m in self.movies if m.rating is not None]
+        sorted_movies = sorted(rated_movies, key=lambda m: m.rating, reverse=True)
+        return sorted_movies[:limit]
+
+    def get_movies_by_genre(self, genre):
+
+        if not genre or not isinstance(genre, str) or not genre.strip():
+            return []
+    
+        search_genre = genre.strip().lower()
+    
+        result = [
+            movie for movie in self.movies
+            if movie.genre and movie.genre.strip().lower() == search_genre
+        ]
+
+        if result:
+            print(f"😎 Фильмы в жанре '{genre}':")
+            for movie in result:
+                print(f"  • {movie.title} ({movie.year}) — рейтинг: {movie.rating if movie.rating else 'не оценён'}")
         else:
-            print("⚠️ Неверный ввод. Попробуйте снова.")
+            print(f"😐 Фильмов в жанре '{genre}' не найдено.")
 
-if __name__ == "__main__":
-    main()
+
+    def get_stats(self):
+        total_movies = len(self.movies)
+        rated_movies = [m for m in self.movies if m.rating is not None]
+        rated_count = len(rated_movies)
+
+        average_rating = (
+            sum(m.rating for m in rated_movies) / rated_count
+            if rated_count > 0
+            else 0
+        )
+
+        genre_count = {}
+        for movie in self.movies:
+            genre_count[movie.genre] = genre_count.get(movie.genre, 0) + 1
+        most_common_genre = (
+            max(genre_count, key=genre_count.get) if genre_count else None
+        )
+
+        high_rated_count = sum(1 for m in self.movies if m.is_high_rated())
+
+        return {
+            "total_movies": total_movies,
+            "rated_movies": rated_count,
+            "average_rating": round(average_rating, 2),
+            "most_common_genre": most_common_genre,
+            "high_rated_count": high_rated_count,
+        }
+
+    def __str__(self):
+        movies_str = "\n".join(str(movie) for movie in self.movies)
+        return f"Коллекция: {self.name}\nФильмы:\n{movies_str}"
+    
+# Создаем коллекцию
+my_collection = MovieCollection("Мои любимые фильмы")
+
+# Создаем фильмы
+film1 = Movie("Начало", "Кристофер Нолан", 2010, "фантастика")
+film2 = Movie("Крестный отец", "Фрэнсис Форд Коппола", 1972, "драма")
+
+# Добавляем в коллекцию
+my_collection.add_movie(film1)
+my_collection.add_movie(film2)
+
+# Оцениваем фильмы
+my_collection.rate_movie("Начало", 9)
+my_collection.rate_movie("Крестный отец", 10)
+
+# Получаем статистику
+stats = my_collection.get_stats()
+print(f"Всего фильмов: {stats['total_movies']}")
+print(f"Средний рейтинг: {stats['average_rating']}")
+
+# Ищем фильмы по жанру
+fantasy_movies = my_collection.get_movies_by_genre("фантастика")
+fantasy_movies = my_collection.get_movies_by_genre("комедия")
